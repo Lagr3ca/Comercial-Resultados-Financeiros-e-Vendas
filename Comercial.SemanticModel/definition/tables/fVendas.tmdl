@@ -1,0 +1,167 @@
+table fVendas
+	lineageTag: 2005120d-bbec-46d3-9e9e-5067653011f1
+
+	measure 'Valor total de faturamento' = SUM(fVendas[Faturamento])
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 3afb61cc-c50b-4bfc-8047-d17dec1630b8
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Faturamento Petrópolis' = ```
+			
+			IF(
+			    ISBLANK(
+			        CALCULATE(
+			            [Valor total de faturamento],
+			            fVendas[Cidade] = "Petrópolis"
+			        )
+			    ),
+			    0,
+			    CALCULATE(
+			        [Valor total de faturamento],
+			        fVendas[Cidade] = "Petrópolis"
+			    )
+			)
+			
+			```
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: f7c322a7-5cac-4232-baca-3b03e69f4f1f
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Faturamento Juiz de Fora' = ```
+			
+			IF(
+			    ISBLANK(
+			        CALCULATE(
+			            [Valor total de faturamento],
+			            fVendas[Cidade] = "Juiz de Fora"
+			        )
+			    ),
+			    0,
+			    CALCULATE(
+			        [Valor total de faturamento],
+			        fVendas[Cidade] = "Juiz de Fora"
+			    )
+			)
+			
+			```
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: c28d1257-ba44-4a3a-9b34-468d3d530f8b
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Faturamento Três Rios' =
+			
+			IF(
+			    ISBLANK(
+			        CALCULATE(
+			            [Valor total de faturamento],
+			            fVendas[Cidade] = "Três Rios"
+			        )
+			    ),
+			    0,
+			    CALCULATE(
+			        [Valor total de faturamento],
+			        fVendas[Cidade] = "Três Rios"
+			    )
+			)
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 3c5dc1ff-410f-42bb-b048-96b1c56f5a5e
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Data da Venda'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6ee62e0b-39d8-467c-ae7f-f77ed74d5933
+		summarizeBy: none
+		sourceColumn: Data da Venda
+
+		annotation SummarizationSetBy = Automatic
+
+	column Faturamento
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 4378618b-4c4b-4aa1-ba59-2e5abfa0eb2d
+		summarizeBy: sum
+		sourceColumn: Faturamento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column Loja
+		dataType: string
+		lineageTag: a508c3a2-ab6d-4cf3-b103-e482ad265516
+		summarizeBy: none
+		sourceColumn: Loja
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Preço Unitario'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: d79c36f2-3e8b-40b3-9e27-22462f978943
+		summarizeBy: sum
+		sourceColumn: Preço Unitario
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Quantidade de Vendas'
+		dataType: int64
+		formatString: 0
+		lineageTag: e410d879-3d39-46b2-9443-1acc2230683b
+		summarizeBy: sum
+		sourceColumn: Quantidade de Vendas
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Vendedor'
+		dataType: string
+		lineageTag: 29505c70-3d72-45f7-933b-eb71cb7d30f9
+		summarizeBy: none
+		sourceColumn: Nome do Vendedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produto
+		dataType: string
+		lineageTag: 40dfdd50-a3c9-4345-9ed6-715c9b82974f
+		summarizeBy: none
+		sourceColumn: Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cidade
+		dataType: string
+		lineageTag: d21fdf47-4b41-4326-b6bd-32d8d348c10d
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fVendas = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\Matheus\Desktop\Comercial\Base de Dados\data.csv"),[Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Código do Produto", Int64.Type}, {"Data da Venda", type datetime}, {"Soma de Faturamento", Currency.Type}, {"Loja", type text}, {"Matrícula", Int64.Type}, {"Soma de Preço Unitário", Currency.Type}, {"Soma de Quantidade de Vendas", Int64.Type}, {"Matrícula_1", Int64.Type}, {"Nome do Vendedor", type text}, {"Código do Produto_2", Int64.Type}, {"Descrição do Produto", type text}, {"Cidade", type text}, {"Loja_3", type text}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Código do Produto", "Matrícula", "Matrícula_1"}),
+				    #"Colunas Reordenadas" = Table.ReorderColumns(#"Colunas Removidas",{"Data da Venda", "Loja", "Loja_3", "Soma de Faturamento", "Soma de Preço Unitário", "Soma de Quantidade de Vendas", "Nome do Vendedor", "Código do Produto_2", "Descrição do Produto", "Cidade"}),
+				    #"Colunas Removidas1" = Table.RemoveColumns(#"Colunas Reordenadas",{"Loja_3"}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Colunas Removidas1",{{"Soma de Faturamento", "Faturamento"}, {"Soma de Preço Unitário", "Preço Unitario"}, {"Soma de Quantidade de Vendas", "Quantidade de Vendas"}}),
+				    #"Colunas Removidas2" = Table.RemoveColumns(#"Colunas Renomeadas",{"Código do Produto_2"}),
+				    #"Colunas Renomeadas1" = Table.RenameColumns(#"Colunas Removidas2",{{"Descrição do Produto", "Produto"}}),
+				    #"Colunas Reordenadas1" = Table.ReorderColumns(#"Colunas Renomeadas1",{"Data da Venda", "Loja", "Cidade", "Nome do Vendedor", "Produto", "Preço Unitario", "Quantidade de Vendas", "Faturamento"}),
+				    #"Valor Substituído" = Table.ReplaceValue(#"Colunas Reordenadas1","Matheus Lagreca","Mariana Larissa",Replacer.ReplaceText,{"Nome do Vendedor"})
+				in
+				    #"Valor Substituído"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

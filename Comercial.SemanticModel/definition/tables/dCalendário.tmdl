@@ -1,0 +1,84 @@
+table dCalendário
+	lineageTag: f8ece597-e2c5-4598-a560-ef15b4a1e464
+
+	measure 'Quantidade de Vendas' = SUM(fVendas[Quantidade de Vendas])
+		formatString: 0
+		lineageTag: 675e6e16-3bfe-4223-820d-e25d16735482
+
+	column Data
+		formatString: General Date
+		lineageTag: c2a9ff4e-94ed-4ef4-af3f-0aa880ede141
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 37bfa9f2-f9fe-4151-bdd5-5921127b7780
+			defaultHierarchy: LocalDateTable_ce916913-89be-4a7b-8ea0-841ae5ef6461.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dia = ```
+			
+			    DAY('dCalendário'[Data])
+			```
+		formatString: 0
+		lineageTag: 72ce0864-b7ab-4b60-982b-f18c7e73d9e9
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mês = MONTH('dCalendário'[Data])
+		formatString: 0
+		lineageTag: 3aaa9686-90ed-4814-907e-c5daf57ac4fd
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano = ```
+			
+			    YEAR('dCalendário'[Data])
+			```
+		formatString: 0
+		lineageTag: 9e972f89-1a90-40e7-940f-34b92532c977
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Dia' = ```
+			
+			    FORMAT(
+			     'dCalendário'[Data],
+			     "dddd"
+			    )
+			```
+		lineageTag: 98cdbcf9-0443-4207-b6e3-0eaaa1dc06ca
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Mês' = ```
+			
+			    UPPER(FORMAT(
+			     'dCalendário'[Data],
+			     "mmmm"
+			    ))
+			```
+		lineageTag: eec90a4e-4964-4060-a152-de523f779050
+		summarizeBy: none
+		sortByColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendário = calculated
+		mode: import
+		source = ```
+				
+				    CALENDAR(
+				        MIN(fVendas[Data da Venda]),
+				        MAX(fVendas[Data da Venda])
+				    )
+				```
+
+	annotation PBI_Id = 5ee110b075ce4f47842b1b9b00dd81d7
+
